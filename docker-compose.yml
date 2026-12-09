@@ -1,0 +1,43 @@
+services:
+  api:
+    build: { context: ., target: api }
+    ports: ["8000:8000"]
+    environment:
+      # Preview account: demo.bruin@g.ucla.edu, code 123456. On by default; set REC_DEMO=0 to turn it off.
+      REC_DEMO: ${REC_DEMO:-1}
+    # To email real sign-in codes, add these to the `environment:` block above:
+    # REC_SMTP_HOST, REC_SMTP_PORT, REC_SMTP_USER, REC_SMTP_PASSWORD, REC_SMTP_FROM.
+    volumes: ["recdata:/data"]
+    restart: unless-stopped
+
+  scraper:
+    build: { context: ., target: scraper }
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      SCRAPE_EVERY_SECONDS: ${SCRAPE_EVERY_SECONDS:-300}
+    # The project folder, read-only: sources.json and pool-schedule.pdf are read from it
+    # on every pass, so a new PDF is picked up without rebuilding.
+    volumes: ["./:/config:ro"]
+    restart: unless-stopped
+
+  # The mobile app. In a browser it is at http://localhost:8081. To try it on a phone with
+  # Expo Go, set HOST_IP to this computer's Wi-Fi address (see README) before starting.
+  app:
+    image: node:22
+    working_dir: /app
+    depends_on:
+      - api
+    ports: ["8081:8081"]
+    environment:
+      EXPO_NO_TELEMETRY: "1"
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${HOST_IP:-}
+    volumes:
+      - ./mobile:/app
+      - appmodules:/app/node_modules
+    command: sh -c "npm install --no-audit --no-fund && npx expo start --web --port 8081"
+    restart: unless-stopped
+
+volumes:
+  recdata:
+  appmodules:

@@ -1,0 +1,16 @@
+# Secrets and local data
+sources.json
+*.db
+rec.secret
+debug-*.html
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# App
+mobile/node_modules/
+mobile/dist/
+mobile/.expo/
