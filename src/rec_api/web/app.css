@@ -206,3 +206,13 @@ button { font: inherit; cursor: pointer; }
   .meter div { padding: 16px 4px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+
+/* Prototype A3: verdict first, 5-step meter */
+.verdict { border-left: 6px solid var(--low); padding: 10px 16px; margin-bottom: 18px; background: var(--blue-lightest); }
+.verdict.mid { border-left-color: var(--mid); } .verdict.high { border-left-color: var(--gold); }
+.verdict .v-title { font-size: 24px; font-weight: 700; color: var(--blue-darkest); }
+.verdict p { color: var(--blue-darker); margin-top: 4px; }
+.proto-steps .zone { grid-template-columns: minmax(130px, 210px) 1fr; }
+.steps { display: flex; gap: 6px; } .steps i { width: 34px; height: 18px; border: 1px solid var(--blue-lighter); background: var(--white); }
+.steps i.on.low { background: var(--low); } .steps i.on.mid { background: var(--mid); } .steps i.on.high { background: var(--high); }
+.steps span { color: var(--blue-darker); }
