@@ -206,3 +206,8 @@ button { font: inherit; cursor: pointer; }
   .meter div { padding: 16px 4px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+
+/* Prototype A2: words instead of numbers */
+.proto-words .zone { grid-template-columns: minmax(130px, 210px) 1fr 150px; }
+.word { font-weight: 700; font-size: 16px; color: var(--blue-darkest); }
+.word.high { text-decoration: underline 3px var(--gold); text-underline-offset: 4px; }
