@@ -206,3 +206,7 @@ button { font: inherit; cursor: pointer; }
   .meter div { padding: 16px 4px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+
+/* Prototype A1: bars only */
+.proto-bars .zone { grid-template-columns: minmax(130px, 210px) 1fr; }
+.proto-bars .track { height: 22px; }

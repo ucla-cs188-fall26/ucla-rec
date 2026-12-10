@@ -178,7 +178,7 @@
     if (zones.length && !a.official.stale) {
       const top = zones.reduce((x, y) => (y.percent_full > x.percent_full ? y : x));
       return { cls: top.band === "medium" ? "mid" : top.band === "high" ? "high" : top.band === "low" ? "low" : "",
-               text: `Busiest zone ${Math.round(top.percent_full)}%` };
+               text: { low: "Room to spare", mid: "Getting busy", high: "Crowded" }[top.band === "medium" ? "mid" : top.band] || "" };
     }
     if (a.reported) { const [label, cls] = LEVELS[a.reported.level]; return { cls, text: label + " (reported)" }; }
     return { cls: "", text: "No recent data" };
@@ -206,27 +206,30 @@
   // ---- centre: activity ------------------------------------------------------
   function fillClass(band) { return band === "low" ? "low" : band === "medium" ? "mid" : band === "high" ? "high" : ""; }
 
+  // Prototype: one word per zone instead of a count. Uses UCLA's band when it has one.
+  function levelOf(z) {
+    if (z.band === "low" || z.band === "medium" || z.band === "high") return z.band === "medium" ? "mid" : z.band;
+    if (z.percent_full == null) return "";
+    return z.percent_full < 50 ? "low" : z.percent_full < 80 ? "mid" : "high";
+  }
+  // Prototype A1: bars only. No counts, no percentages: just how full each zone looks.
   function officialHtml(o) {
     const mins = Math.round((Date.now() - new Date(o.as_of)) / 60000);
-    const rows = o.zones.map((z) => {
-      if (!z.open) {
-        return `<div class="zone closed"><div class="z-name">${esc(z.name)}<small>Closed</small></div>
-          <div class="track" aria-hidden="true"></div><div class="z-val">Closed</div></div>`;
-      }
-      const pct = z.percent_full == null ? null : Math.min(100, Math.round(z.percent_full));
-      return `<div class="zone"><div class="z-name">${esc(z.name)}
-          <small>${z.capacity ? `${z.count} of ${z.capacity} people` : `${z.count} people`}</small></div>
-        <div class="track" role="img" aria-label="${esc(z.name)} ${pct == null ? "" : pct + " percent full"}">
-          <div class="fill ${fillClass(z.band)}" style="width:${pct ?? 0}%"></div></div>
-        <div class="z-val">${pct == null ? "<b>" + z.count + "</b>" : `<b>${pct}%</b> <small>full</small>`}</div></div>`;
-    }).join("");
     const stale = o.stale
       ? `<span class="pill warn">Out of date: no update from UCLA in ${mins >= 120 ? Math.round(mins / 60) + " h" : mins + " min"}</span>`
       : `<span class="pill ok">Live</span>`;
-    return `<div class="asof">${stale}<span>Counts as of ${time(o.as_of)} PT (${ago(o.as_of)})</span></div>
-      <div class="zones ${o.stale ? "stale" : ""}">${rows}</div>
-      <div class="legend"><span><i class="dot low"></i>Low</span><span><i class="dot mid"></i>Medium</span><span><i class="dot high"></i>High</span>
-        <span>Darker means busier. Percent full is the count divided by capacity.</span></div>`;
+    const rows = o.zones.map((z) => {
+      if (!z.open) {
+        return `<div class="zone closed"><div class="z-name">${esc(z.name)}<small>Closed</small></div>
+          <div class="track" aria-hidden="true"></div></div>`;
+      }
+      const pct = z.percent_full == null ? 0 : Math.min(100, Math.round(z.percent_full));
+      return `<div class="zone"><div class="z-name">${esc(z.name)}</div>
+        <div class="track" role="img" aria-label="${esc(z.name)}"><div class="fill ${levelOf(z)}" style="width:${pct}%"></div></div></div>`;
+    }).join("");
+    return `<div class="asof">${stale}<span>Updated ${ago(o.as_of)}</span></div>
+      <div class="zones proto-bars ${o.stale ? "stale" : ""}">${rows}</div>
+      <div class="legend"><span>Longer, darker bar = more crowded</span></div>`;
   }
 
   function reportedHtml(r, hasOfficial) {
